@@ -6,10 +6,10 @@ app = create_app()
 
 if __name__ == '__main__':
     with app.app_context():
-        # Create tables
+       
         db.create_all()
         
-        # Insert sample platforms if they don't exist
+        
         from models import Platform
         
         if not Platform.query.first():

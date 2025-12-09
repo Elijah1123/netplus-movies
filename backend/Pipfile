@@ -4,16 +4,8 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-flask = "*"
-flask-sqlalchemy = "*"
-flask-migrate = "*"
-flask-cors = "*"
-psycopg2-binary = "*"
-python-dotenv = "*"
-requests = "*"
-bcrypt = "*"
 
 [dev-packages]
 
 [requires]
-python_version = "3.13"
+python_version = "3.8"
