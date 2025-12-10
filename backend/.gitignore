@@ -1,0 +1,9 @@
+echo "TMDB_API_KEY=72b6e5088ed995dda17f968dfcec416d" >> .env
+echo "TMDB_ACCESS_TOKEN=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3MmI2ZTUwODhlZDk5NWRkYTE3Zjk2OGRmY2VjNDE2ZCIsIm5iZiI6MTc2NTI3MjUzNi42NDcsInN1YiI6IjY5MzdlYmQ4MTM5NmZkMGE1OWFmMDAyOCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.-gfHPPPkrwjOcYQPP3z9OmCCZQln1sk_p8bo-xd4x9M" >> .env
+echo "SECRET_KEY=your-super-secret-key-change-this-for-production" >> .env
+echo "DATABASE_URL=sqlite:///netplus.db" >> .env
+
+# Frontend .env (if needed)
+cd ../frontend
+touch .env
+echo "VITE_API_BASE_URL=http://localhost:5000" >> .env
