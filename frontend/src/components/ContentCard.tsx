@@ -6,7 +6,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-
 export interface ContentCardProps {
   id: string;
   title: string;
@@ -22,7 +21,6 @@ export interface ContentCardProps {
   tmdb_id?: string;
   progressPercentage?: number;
 }
-
 const ContentCard = ({
   id,
   title,
@@ -44,14 +42,11 @@ const ContentCard = ({
   const [imageError, setImageError] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const inPlaylist = isInPlaylist(id);
-
   // Get actual TMDB ID
   const actualTmdbId = tmdb_id || id;
-
   const handlePlaylistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
     if (inPlaylist) {
       removeFromPlaylist(id);
       toast({
@@ -77,21 +72,17 @@ addToPlaylist({
       });
     }
   };
-
   const handlePlayNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
     // Navigate to the streaming page
     navigate(`/watch/${type}/${actualTmdbId}`);
   };
-
   const handleViewDetails = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     navigate(`/details/${type}/${actualTmdbId}`);
   };
-
   const getTypeBadge = () => {
     switch (type) {
       case "tv":
@@ -114,11 +105,9 @@ addToPlaylist({
         };
     }
   };
-
   const typeBadge = getTypeBadge();
   const hasProgress = progressPercentage !== undefined && progressPercentage > 0;
   const progressText = hasProgress ? "Continue Watching" : "Play Now";
-
   return (
     <div 
       className="group content-card relative rounded-lg overflow-hidden bg-gray-900 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
@@ -134,7 +123,6 @@ addToPlaylist({
           />
         </div>
       )}
-
       <div className="relative">
         <Link to={`/details/${type}/${actualTmdbId}`} className="block">
           <div className="relative aspect-[2/3] w-full overflow-hidden">
@@ -144,20 +132,17 @@ addToPlaylist({
               <div className="bg-red-600 text-white px-2 py-1 text-xs font-bold rounded-sm flex items-center justify-center min-w-[24px] shadow-lg">
                 <Play className="h-3 w-3" />
               </div>
-              
               {/* Content Type Badge */}
               <Badge variant="secondary" className={cn("text-xs font-bold px-2", typeBadge.color)}>
                 {typeBadge.label}
               </Badge>
             </div>
-
             {/* Recently Added Badge */}
             {isNew && (
               <div className="absolute top-3 right-3 bg-gradient-to-r from-red-700 to-red-600 text-white px-3 py-1 text-xs font-bold rounded-sm z-10 shadow-lg">
                 NEW
               </div>
             )}
-
             {/* Poster Image with Fallback */}
             <div className="w-full h-full relative">
               <img
@@ -167,17 +152,14 @@ addToPlaylist({
                 onError={() => setImageError(true)}
                 loading="lazy"
               />
-              
               {/* Image Overlay Gradient */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
             </div>
-
             {/* Rating Badge */}
             <div className="absolute top-16 left-3 bg-black/80 backdrop-blur-sm text-white px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1 z-10 shadow-lg">
               <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
               {rating.toFixed(1)}
             </div>
-
             {/* Hover Overlay */}
             <div className={cn(
               "absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent transition-all duration-300",
@@ -188,7 +170,6 @@ addToPlaylist({
                 <h3 className="text-white font-bold text-lg line-clamp-2 group-hover:text-red-400 transition-colors">
                   {title}
                 </h3>
-
                 {/* Metadata */}
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2 text-sm text-gray-300 flex-wrap">
@@ -201,7 +182,6 @@ addToPlaylist({
                       <span className="font-medium text-gray-400">{genre}</span>
                     )}
                   </div>
-                  
                   <div className="flex items-center gap-2 text-sm text-gray-300">
                     <span className="px-2 py-0.5 bg-gray-800/50 rounded border border-gray-700 text-xs">
                       16+
@@ -209,7 +189,6 @@ addToPlaylist({
                     <span className="text-gray-400">{typeBadge.text}</span>
                   </div>
                 </div>
-
                 {/* Action Buttons */}
                 <div className="flex items-center gap-2 mt-2">
                   {/* Play Button - Links to StreamingPage */}
@@ -221,7 +200,6 @@ addToPlaylist({
                     <Play className="h-4 w-4 fill-current" />
                     {progressText}
                   </Button>
-
                   {/* Action Buttons Group */}
                   <div className="flex gap-1">
                     {/* Playlist Toggle */}
@@ -243,7 +221,6 @@ addToPlaylist({
                         <Plus className="h-5 w-5 text-white" />
                       )}
                     </Button>
-
                     {/* View Details Button */}
                     <Button
                       size="icon"
@@ -256,7 +233,6 @@ addToPlaylist({
                     </Button>
                   </div>
                 </div>
-
                 {/* Streaming Info */}
                 <div className="mt-2 pt-2 border-t border-gray-800">
                   <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -270,7 +246,6 @@ addToPlaylist({
             </div>
           </div>
         </Link>
-
         {/* Content Info (Always visible) */}
         <div className="p-3 bg-gray-900">
           <h3 className="text-white font-semibold text-sm line-clamp-1 mb-1">
@@ -292,5 +267,4 @@ addToPlaylist({
     </div>
   );
 };
-
 export default ContentCard;

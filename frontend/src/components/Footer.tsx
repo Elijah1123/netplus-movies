@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Facebook, Twitter, Instagram, Youtube, MessageCircle, Send } from "lucide-react";
 import { SiTiktok } from "react-icons/si";
 import netPulseLogo from "@/assets/net-pulse-logo.png";
-
 const Footer = () => {
   return (
     <footer className="bg-secondary border-t border-border mt-12 sm:mt-16 md:mt-20">
@@ -15,7 +14,6 @@ const Footer = () => {
               Your premium streaming destination for movies, TV shows, and anime.
             </p>
           </div>
-
           {/* Quick Links */}
           <div>
             <h3 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Quick Links</h3>
@@ -26,7 +24,6 @@ const Footer = () => {
               <li><Link to="/anime" className="hover:text-netplus-red transition-colors">Anime</Link></li>
             </ul>
           </div>
-
           {/* Support */}
           <div>
             <h3 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Support</h3>
@@ -37,7 +34,6 @@ const Footer = () => {
               <li><a href="#" className="hover:text-netplus-red transition-colors">Contact Us</a></li>
             </ul>
           </div>
-
           {/* Social Media */}
           <div>
             <h3 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Follow Us</h3>
@@ -66,7 +62,6 @@ const Footer = () => {
             </div>
           </div>
         </div>
-
         <div className="border-t border-border pt-6 sm:pt-8 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground text-center md:text-left">
           <p>© 2025 Net Pulse. All rights reserved.</p>
           <p className="text-xs">
@@ -77,5 +72,4 @@ const Footer = () => {
     </footer>
   );
 };
-
 export default Footer;

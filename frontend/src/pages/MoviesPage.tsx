@@ -1,7 +1,6 @@
 import ContentGrid from "@/components/ContentGrid";
 import movieAction from "@/assets/movie-action.jpg";
 import tvDrama from "@/assets/tv-drama.jpg";
-
 const MoviesPage = () => {
   const trendingMovies = [
     { id: "1", title: "Action Fury", image: movieAction, rating: 5, year: "2024", type: "movie" as const },
@@ -12,7 +11,6 @@ const MoviesPage = () => {
     { id: "6", title: "Echo Chamber", image: tvDrama, rating: 4, year: "2024", type: "movie" as const },
     { id: "7", title: "Thunder Strike", image: movieAction, rating: 5, year: "2024", type: "movie" as const },
   ];
-
   const actionMovies = [
     { id: "10", title: "Velocity", image: movieAction, rating: 5, year: "2024", type: "movie" as const },
     { id: "11", title: "Rogue Agent", image: movieAction, rating: 4, year: "2024", type: "movie" as const },
@@ -22,7 +20,6 @@ const MoviesPage = () => {
     { id: "15", title: "Apex", image: movieAction, rating: 4, year: "2024", type: "movie" as const },
     { id: "16", title: "Vendetta", image: movieAction, rating: 5, year: "2023", type: "movie" as const },
   ];
-
   const dramaMovies = [
     { id: "20", title: "Lost Pages", image: tvDrama, rating: 5, year: "2024", type: "movie" as const },
     { id: "21", title: "Whispers", image: tvDrama, rating: 4, year: "2024", type: "movie" as const },
@@ -32,7 +29,6 @@ const MoviesPage = () => {
     { id: "25", title: "Fragments", image: tvDrama, rating: 4, year: "2024", type: "movie" as const },
     { id: "26", title: "Reflections", image: tvDrama, rating: 5, year: "2024", type: "movie" as const },
   ];
-
   const thrillerMovies = [
     { id: "30", title: "Red Alert", image: movieAction, rating: 5, year: "2024", type: "movie" as const },
     { id: "31", title: "The Witness", image: tvDrama, rating: 4, year: "2024", type: "movie" as const },
@@ -42,7 +38,6 @@ const MoviesPage = () => {
     { id: "35", title: "Shadow Play", image: tvDrama, rating: 4, year: "2024", type: "movie" as const },
     { id: "36", title: "Final Hour", image: movieAction, rating: 5, year: "2024", type: "movie" as const },
   ];
-
   return (
     <div className="min-h-screen pt-16 sm:pt-[72px]">
       <div className="px-4 sm:px-6 md:px-12 py-6 sm:py-8">
@@ -56,5 +51,4 @@ const MoviesPage = () => {
     </div>
   );
 };
-
 export default MoviesPage;

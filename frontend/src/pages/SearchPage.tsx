@@ -6,11 +6,9 @@ import ContentCard from "@/components/ContentCard";
 import movieAction from "@/assets/movie-action.jpg";
 import animeShow from "@/assets/anime-show.jpg";
 import tvDrama from "@/assets/tv-drama.jpg";
-
 const SearchPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
-
   // Mock search results - ready for API integration
   const allContent = [
     { id: "1", title: "Action Fury", image: movieAction, rating: 5, year: "2024", type: "movie" as const },
@@ -19,23 +17,19 @@ const SearchPage = () => {
     { id: "13", title: "Dragon Saga", image: animeShow, rating: 5, year: "2024", type: "anime" as const },
     { id: "14", title: "Spirit Warriors", image: animeShow, rating: 5, year: "2024", type: "anime" as const },
   ];
-
   const filteredResults = searchQuery
     ? allContent.filter(item =>
         item.title.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : allContent;
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchParams({ q: searchQuery });
   };
-
   useEffect(() => {
     const query = searchParams.get("q");
     if (query) setSearchQuery(query);
   }, [searchParams]);
-
   return (
     <div className="min-h-screen pt-24 pb-12">
       <div className="container mx-auto px-4">
@@ -54,7 +48,6 @@ const SearchPage = () => {
             </div>
           </form>
         </div>
-
         <div>
           <p className="text-muted-foreground mb-6">
             {searchQuery
@@ -71,5 +64,4 @@ const SearchPage = () => {
     </div>
   );
 };
-
 export default SearchPage;

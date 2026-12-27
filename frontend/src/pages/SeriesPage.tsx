@@ -1,7 +1,6 @@
 import ContentGrid from "@/components/ContentGrid";
 import tvDrama from "@/assets/tv-drama.jpg";
 import animeShow from "@/assets/anime-show.jpg";
-
 const SeriesPage = () => {
   // Mock data for series content
   const dramaSeries = [
@@ -14,7 +13,6 @@ const SeriesPage = () => {
     { id: "s7", title: "Breaking Point", image: tvDrama, rating: 5, year: "2024", type: "tv" as const, isNew: true },
     { id: "s8", title: "Silent Echo", image: tvDrama, rating: 4, year: "2023", type: "tv" as const },
   ];
-
   const animeSeries = [
     { id: "a1", title: "Dragon Saga", image: animeShow, rating: 5, year: "2024", type: "anime" as const, isNew: true },
     { id: "a2", title: "Spirit Warriors", image: animeShow, rating: 5, year: "2024", type: "anime" as const },
@@ -25,7 +23,6 @@ const SeriesPage = () => {
     { id: "a7", title: "Soul Eater", image: animeShow, rating: 5, year: "2024", type: "anime" as const, isNew: true },
     { id: "a8", title: "Hero Chronicles", image: animeShow, rating: 4, year: "2023", type: "anime" as const },
   ];
-
   const comedySeries = [
     { id: "c1", title: "Laugh Factory", image: tvDrama, rating: 4, year: "2024", type: "tv" as const, isNew: true },
     { id: "c2", title: "Office Shenanigans", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
@@ -36,7 +33,6 @@ const SeriesPage = () => {
     { id: "c7", title: "Late Night Show", image: tvDrama, rating: 4, year: "2023", type: "tv" as const },
     { id: "c8", title: "Stand Up Stories", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
   ];
-
   const thrillerSeries = [
     { id: "t1", title: "Dark Waters", image: tvDrama, rating: 5, year: "2024", type: "tv" as const, isNew: true },
     { id: "t2", title: "Mind Games", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
@@ -47,14 +43,12 @@ const SeriesPage = () => {
     { id: "t7", title: "The Detective", image: tvDrama, rating: 4, year: "2023", type: "tv" as const, isNew: true },
     { id: "t8", title: "Cold Case", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
   ];
-
   return (
     <div className="min-h-screen pt-32 pb-12">
       <div className="px-4 md:px-12 mb-8">
         <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2">Series</h1>
         <p className="text-muted-foreground">Binge-worthy series across all genres</p>
       </div>
-      
       <ContentGrid title="Drama Series" items={dramaSeries} />
       <ContentGrid title="Anime Series" items={animeSeries} />
       <ContentGrid title="Comedy Series" items={comedySeries} />
@@ -62,5 +56,4 @@ const SeriesPage = () => {
     </div>
   );
 };
-
 export default SeriesPage;

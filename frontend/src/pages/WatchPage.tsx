@@ -4,14 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState, useRef, useEffect } from "react";
 import introVideo from "@/assets/intro-video.mp4";
-
 const WatchPage = () => {
   const { id } = useParams();
   const [selectedSeason, setSelectedSeason] = useState(1);
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [showIntro, setShowIntro] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
-
   // Mock data - ready for API integration
   const contentData = {
     title: "Stellar Odyssey",
@@ -20,12 +18,11 @@ const WatchPage = () => {
     genres: ["Sci-Fi", "Action", "Adventure"],
     duration: "2h 15m",
     description:
-      "In the year 2187, humanity's last hope lies in the hands of a rogue space crew on a mission to save Earth from an ancient alien threat. An epic journey across the cosmos awaits, filled with breathtaking battles, unexpected alliances, and the discovery of humanity's true place in the universe.",
+      "In the year 2187, humanity's last hope lies in the hands of a rogue space crew on a mission to save Earth from an ancient alien threat. An epic journey across the cosmos awaits, filled with breathtaking battles, unexpected alliances and the discovery of humanity's true place in the universe.",
     director: "Alex Chen",
     cast: ["Sarah Mitchell", "James Park", "Emma Rodriguez", "Michael Chang"],
     type: "tv", // 'movie' or 'tv'
   };
-
   // Mock seasons and episodes
   const seasons = [
     {
@@ -48,7 +45,6 @@ const WatchPage = () => {
       ],
     },
   ];
-
   return (
     <div className="min-h-screen pt-20 pb-12">
       {/* Video Player */}
@@ -78,7 +74,6 @@ const WatchPage = () => {
           </div>
         )}
       </div>
-
       {/* Content Details */}
       <div className="container mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
@@ -99,7 +94,6 @@ const WatchPage = () => {
                 </div>
               </div>
             </div>
-
             <div className="flex gap-3">
               <Button className="bg-netplus-red hover:bg-netplus-red/90 text-white gap-2">
                 <Play className="h-5 w-5 fill-current" />
@@ -116,7 +110,6 @@ const WatchPage = () => {
                 <Share2 className="h-5 w-5" />
               </Button>
             </div>
-
             <div className="flex flex-wrap gap-2">
               {contentData.genres.map((genre) => (
                 <span
@@ -127,11 +120,9 @@ const WatchPage = () => {
                 </span>
               ))}
             </div>
-
             <p className="text-muted-foreground leading-relaxed">
               {contentData.description}
             </p>
-
             {/* Episodes Section for TV Shows */}
             {contentData.type === "tv" && (
               <Tabs defaultValue="season-1" className="w-full">
@@ -178,7 +169,6 @@ const WatchPage = () => {
               </Tabs>
             )}
           </div>
-
           {/* Sidebar */}
           <div className="space-y-6">
             <div className="bg-secondary p-6 rounded-lg space-y-4">
@@ -186,7 +176,6 @@ const WatchPage = () => {
                 <h3 className="font-semibold mb-2">Director</h3>
                 <p className="text-muted-foreground">{contentData.director}</p>
               </div>
-
               <div>
                 <h3 className="font-semibold mb-2">Cast</h3>
                 <ul className="space-y-1 text-muted-foreground">
@@ -202,5 +191,4 @@ const WatchPage = () => {
     </div>
   );
 };
-
 export default WatchPage;

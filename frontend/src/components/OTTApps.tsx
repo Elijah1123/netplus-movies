@@ -1,5 +1,4 @@
 import netflixIcon from "@/assets/netflix-icon.svg";
-
 const OTTApps = () => {
   const apps = [
     { name: "Netflix", color: "from-red-600 to-red-700", icon: netflixIcon, hasIcon: true },
@@ -11,7 +10,6 @@ const OTTApps = () => {
     { name: "Hulu", color: "from-green-400 to-green-600", text: "hulu" },
     { name: "Paramount+", color: "from-blue-400 to-blue-600", text: "P+" },
   ];
-
   return (
     <section className="py-12 px-4 md:px-8 bg-background">
       <div className="max-w-7xl mx-auto">
@@ -44,5 +42,4 @@ const OTTApps = () => {
     </section>
   );
 };
-
 export default OTTApps;

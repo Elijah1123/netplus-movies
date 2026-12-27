@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-
 // Mock data for content details (you'll fetch from your backend)
 const getContentDetails = (id: string, type: string) => {
   // This is mock data - you should fetch from your Flask backend
@@ -32,7 +31,6 @@ const getContentDetails = (id: string, type: string) => {
     description: "Stream this content now."
   };
 };
-
 export function StreamingPage() {
   const { id, type } = useParams<{ id: string; type: string }>();
   const navigate = useNavigate();
@@ -43,16 +41,12 @@ export function StreamingPage() {
   const [error, setError] = useState<string | null>(null);
   const [showControls, setShowControls] = useState(true);
   const [watchProgress, setWatchProgress] = useState<any>(null);
-  
   // Content details
   const contentDetails = getContentDetails(id || "", type || "movie");
-
   // Generate streaming URL
   const generateStreamingUrl = () => {
     if (!id || !type) return "";
-    
     const color = "e01621"; // Default red color
-    
     if (type === "movie") {
       if (selectedApi === 3 || selectedApi === 4) {
         return `https://vidsrc.wtf/api/${selectedApi}/movie/?id=${id}`;
@@ -63,7 +57,6 @@ export function StreamingPage() {
       // For TV shows, you might want to get season/episode from state or params
       const season = location.state?.season || 1;
       const episode = location.state?.episode || 1;
-      
       if (selectedApi === 3 || selectedApi === 4) {
         return `https://vidsrc.wtf/api/${selectedApi}/tv/?id=${id}&s=${season}&e=${episode}`;
       } else {
@@ -71,7 +64,6 @@ export function StreamingPage() {
       }
     }
   };
-
   // Handle watch progress
   useEffect(() => {
     const handleProgressUpdate = (event: MessageEvent) => {
@@ -82,24 +74,20 @@ export function StreamingPage() {
         setWatchProgress(mediaData);
       }
     };
-
     window.addEventListener("message", handleProgressUpdate);
     return () => window.removeEventListener("message", handleProgressUpdate);
   }, []);
-
   // Initialize streaming
   useEffect(() => {
     if (id && type) {
       const url = generateStreamingUrl();
       setStreamingUrl(url);
       setIsLoading(true);
-      
       // Load saved API preference
       const savedApi = localStorage.getItem("streaming_api");
       if (savedApi) setSelectedApi(Number(savedApi));
     }
   }, [id, type]);
-
   if (!id || !type) {
     return (
       <div className="h-screen bg-black flex items-center justify-center">
@@ -118,7 +106,6 @@ export function StreamingPage() {
       </div>
     );
   }
-
   return (
     <div className="h-screen bg-black flex flex-col relative">
       {/* Header - Shows on hover */}
@@ -140,7 +127,6 @@ export function StreamingPage() {
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              
               <div>
                 <h1 className="text-white text-lg font-semibold">
                   {contentDetails.title}
@@ -155,7 +141,6 @@ export function StreamingPage() {
                 </div>
               </div>
             </div>
-            
             <div className="flex items-center gap-2">
               {/* API Selector */}
               <select
@@ -172,7 +157,6 @@ export function StreamingPage() {
                 <option value="3">API 3 - Multi Embeds</option>
                 <option value="4">API 4 - Premium</option>
               </select>
-              
               <Button
                 variant="ghost"
                 size="icon"
@@ -185,7 +169,6 @@ export function StreamingPage() {
           </div>
         </div>
       </div>
-
       {/* Main Streaming Area */}
       <div className="flex-1 relative">
         {streamingUrl ? (
@@ -203,7 +186,6 @@ export function StreamingPage() {
             }}
           />
         ) : null}
-
         {/* Loading Overlay */}
         {isLoading && (
           <div className="absolute inset-0 bg-black flex items-center justify-center">
@@ -219,7 +201,6 @@ export function StreamingPage() {
             </div>
           </div>
         )}
-
         {/* Error Overlay */}
         {error && (
           <div className="absolute inset-0 bg-black/95 flex items-center justify-center p-4">
@@ -227,7 +208,6 @@ export function StreamingPage() {
               <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
               <h3 className="text-white text-xl font-bold mb-2">Stream Error</h3>
               <p className="text-gray-300 mb-4">{error}</p>
-              
               <div className="space-y-3">
                 <Button
                   onClick={() => window.location.reload()}
@@ -235,7 +215,6 @@ export function StreamingPage() {
                 >
                   Try Again
                 </Button>
-                
                 <div className="grid grid-cols-2 gap-2">
                   {[1, 2, 3, 4].map((apiNum) => (
                     <Button
@@ -252,7 +231,6 @@ export function StreamingPage() {
                     </Button>
                   ))}
                 </div>
-                
                 <Button
                   variant="ghost"
                   onClick={() => navigate(-1)}
@@ -265,7 +243,6 @@ export function StreamingPage() {
           </div>
         )}
       </div>
-
       {/* Progress Tracking Info */}
       {watchProgress && watchProgress[id] && (
         <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 bg-black/80 backdrop-blur-sm rounded-lg p-3 border border-gray-800">
@@ -275,7 +252,6 @@ export function StreamingPage() {
           </div>
         </div>
       )}
-
       {/* Bottom Info Bar */}
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4">
         <div className="flex items-center justify-between text-xs text-gray-400">

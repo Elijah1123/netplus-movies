@@ -6,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 import netPulseLogo from "@/assets/net-pulse-logo.png";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-
 interface FeaturedContent {
   id: string;
   title: string;
@@ -20,7 +19,6 @@ interface FeaturedContent {
   type?: string;
   tmdb_id?: string;
 }
-
 // Mock data for fallback in case API fails
 const MOCK_FEATURED = [
   {
@@ -63,14 +61,12 @@ const MOCK_FEATURED = [
     tmdb_id: "1399"
   }
 ];
-
 // Fallback images in case of broken URLs
 const FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-4.0.3&auto=format&fit=crop&w=1791&q=80",
   "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1790&q=80",
   "https://images.unsplash.com/photo-1535262412227-85541e910204?ixlib=rb-4.0.3&auto=format&fit=crop&w=1790&q=80"
 ];
-
 // VidSrc API endpoints
 const VIDSRC_API_ENDPOINTS = [
   {
@@ -102,7 +98,6 @@ const VIDSRC_API_ENDPOINTS = [
         : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}&color=e01621`,
   }
 ];
-
 // Direct video sources for demo
 const DIRECT_VIDEO_SOURCES = [
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
@@ -111,14 +106,12 @@ const DIRECT_VIDEO_SOURCES = [
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
 ];
-
 // Video Player Component
 interface VideoPlayerProps {
   streamUrl: string;
   title: string;
   onClose: () => void;
 }
-
 const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -130,25 +123,20 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hls, setHls] = useState<any>(null);
-
   // Initialize video
   useEffect(() => {
     if (!videoRef.current || !streamUrl) return;
-
     const video = videoRef.current;
     let hlsInstance: any = null;
-
     const initializePlayer = async () => {
       try {
         setIsLoading(true);
         setError(null);
-
         // Check if it's an HLS stream (.m3u8)
         if (streamUrl.includes('.m3u8')) {
           // Dynamically import HLS.js
           const HlsModule = await import('hls.js');
           const Hls = HlsModule.default;
-
           if (Hls.isSupported()) {
             hlsInstance = new Hls({
               enableWorker: true,
@@ -156,10 +144,8 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
               backBufferLength: 90,
               debug: false,
             });
-
             hlsInstance.loadSource(streamUrl);
             hlsInstance.attachMedia(video);
-
             hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
               setIsLoading(false);
               video.play().catch(e => {
@@ -167,7 +153,6 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
                 // Show play button overlay
               });
             });
-
             hlsInstance.on(Hls.Events.ERROR, (event: any, data: any) => {
               if (data.fatal) {
                 switch (data.type) {
@@ -186,7 +171,6 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
                 }
               }
             });
-
             setHls(hlsInstance);
           } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
             // Safari native HLS support
@@ -209,38 +193,31 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
             });
           });
         }
-
         // Event listeners
         video.addEventListener('play', () => setIsPlaying(true));
         video.addEventListener('pause', () => setIsPlaying(false));
         video.addEventListener('timeupdate', () => {
           setCurrentTime(video.currentTime);
         });
-
         video.addEventListener('durationchange', () => {
           setDuration(video.duration || 0);
         });
-
         video.addEventListener('volumechange', () => {
           setIsMuted(video.muted);
           setVolume(video.volume);
         });
-
         video.addEventListener('error', (e) => {
           console.error('Video error:', e);
           setError(`Failed to play video: ${video.error?.message || 'Unknown error'}`);
           setIsLoading(false);
         });
-
       } catch (err) {
         console.error('Player initialization error:', err);
         setError("Failed to initialize video player");
         setIsLoading(false);
       }
     };
-
     initializePlayer();
-
     // Cleanup
     return () => {
       if (hlsInstance) {
@@ -251,10 +228,8 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
       video.load();
     };
   }, [streamUrl]);
-
   const handlePlayPause = () => {
     if (!videoRef.current) return;
-    
     if (isPlaying) {
       videoRef.current.pause();
     } else {
@@ -264,14 +239,12 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
       });
     }
   };
-
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!videoRef.current) return;
     const time = parseFloat(e.target.value);
     videoRef.current.currentTime = time;
     setCurrentTime(time);
   };
-
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!videoRef.current) return;
     const vol = parseFloat(e.target.value);
@@ -279,17 +252,14 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
     setVolume(vol);
     setIsMuted(vol === 0);
   };
-
   const toggleMute = () => {
     if (!videoRef.current) return;
     videoRef.current.muted = !videoRef.current.muted;
     setIsMuted(videoRef.current.muted);
   };
-
   const toggleFullscreen = () => {
     const container = document.querySelector('.video-player-container');
     if (!container) return;
-
     if (!document.fullscreenElement) {
       container.requestFullscreen().catch(err => {
         console.log(`Error attempting to enable fullscreen: ${err.message}`);
@@ -300,13 +270,11 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
       setIsFullscreen(false);
     }
   };
-
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
-
   return (
     <div className="video-player-container relative w-full h-full bg-black">
       {/* Loading Overlay */}
@@ -319,7 +287,6 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
           </div>
         </div>
       )}
-
       {/* Error Overlay */}
       {error && !isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/90 z-50">
@@ -343,7 +310,6 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
           </div>
         </div>
       )}
-
       {/* Video Element */}
       <video
         ref={videoRef}
@@ -354,7 +320,6 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
         preload="auto"
         poster="https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-4.0.3&auto=format&fit=crop&w=1791&q=80"
       />
-
       {/* Custom Controls */}
       {!isLoading && !error && (
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4 transition-opacity duration-300 hover:opacity-100 opacity-0 hover:opacity-100">
@@ -392,7 +357,6 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
                   <Play className="h-8 w-8 fill-white" />
                 )}
               </Button>
-
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
@@ -416,12 +380,10 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
                   className="w-24 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
                 />
               </div>
-
               <div className="text-white text-sm max-w-xs truncate">
                 {title}
               </div>
             </div>
-
             <div className="flex items-center gap-2">
               <Button
                 variant="ghost"
@@ -438,7 +400,6 @@ const VideoPlayer = ({ streamUrl, title, onClose }: VideoPlayerProps) => {
     </div>
   );
 };
-
 // Main Hero Component
 const Hero = () => {
   const [featuredContent, setFeaturedContent] = useState<FeaturedContent[]>([]);
@@ -459,58 +420,45 @@ const Hero = () => {
   const [currentProviderIndex, setCurrentProviderIndex] = useState(0);
   const [isLoadingStream, setIsLoadingStream] = useState(false);
   const navigate = useNavigate();
-  const autoplayRef = useRef<NodeJS.Timeout>();
-
+  const autoplayRef = useRef<ReturnType<typeof setTimeout>>();
   // Fetch featured content from backend with fallback
   useEffect(() => {
     const fetchFeatured = async () => {
       try {
         setLoading(true);
         setError(null);
-
         // Try multiple endpoints with fallback
         const endpoints = [
           "http://localhost:5000/api/featured",
           "http://127.0.0.1:5000/api/featured"
         ];
-
         let success = false;
-        
         for (const endpoint of endpoints) {
           try {
             console.log(`📡 Fetching from: ${endpoint}`);
-            
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 3000);
-            
             const response = await fetch(endpoint, {
               signal: controller.signal,
               headers: {
                 'Accept': 'application/json',
               }
             });
-            
             clearTimeout(timeoutId);
-            
             if (response.ok) {
               const data = await response.json();
               console.log('✅ API Response received:', data);
-              
               let mappedData: FeaturedContent[];
-              
               if (Array.isArray(data)) {
                 // Handle actual API response
                 mappedData = data.map((item: any, index: number) => {
                   let imageUrl = item.image || item.poster_url || item.backdrop_url || item.poster_path;
-                  
                   if (imageUrl && imageUrl.startsWith('/')) {
                     imageUrl = `https://image.tmdb.org/t/p/original${imageUrl}`;
                   }
-                  
                   if (!imageUrl) {
                     imageUrl = FALLBACK_IMAGES[index % FALLBACK_IMAGES.length];
                   }
-                  
                   return {
                     id: item.id?.toString() || `fallback-${index}`,
                     title: item.title || item.name || `Featured ${index + 1}`,
@@ -528,7 +476,6 @@ const Hero = () => {
                     tmdb_id: item.tmdb_id || item.id?.toString()
                   };
                 });
-                
                 console.log(`✅ Mapped ${mappedData.length} featured items`);
                 setFeaturedContent(mappedData);
                 success = true;
@@ -550,13 +497,11 @@ const Hero = () => {
             continue;
           }
         }
-        
         if (!success) {
           console.log('🔄 Using mock data as fallback');
           setFeaturedContent(MOCK_FEATURED);
           setError('Demo mode: Using sample featured content');
         }
-        
       } catch (err: any) {
         console.error('❌ Fetch error:', err);
         setError(err.message || "Failed to load featured content");
@@ -565,10 +510,8 @@ const Hero = () => {
         setLoading(false);
       }
     };
-
     fetchFeatured();
   }, []);
-
   const scrollTo = useCallback(
     (index: number) => {
       if (emblaApi) {
@@ -577,28 +520,22 @@ const Hero = () => {
     },
     [emblaApi]
   );
-
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
     setSelectedIndex(emblaApi.selectedScrollSnap());
   }, [emblaApi]);
-
   useEffect(() => {
     if (!emblaApi || !featuredContent.length) return;
-    
     onSelect();
     emblaApi.on("select", onSelect);
-    
     if (autoplayRef.current) {
       clearInterval(autoplayRef.current);
     }
-    
     if (featuredContent.length > 1) {
       autoplayRef.current = setInterval(() => {
         emblaApi.scrollNext();
       }, 8000);
     }
-
     return () => {
       if (autoplayRef.current) {
         clearInterval(autoplayRef.current);
@@ -606,22 +543,18 @@ const Hero = () => {
       emblaApi.off("select", onSelect);
     };
   }, [emblaApi, onSelect, featuredContent]);
-
   const handleImageError = (id: string) => {
     setImageErrors(prev => ({
       ...prev,
       [id]: true
     }));
   };
-
   // Fetch actual video stream URL from VidSrc API
   const fetchStreamUrl = async (tmdbId: string, type: string = 'movie', providerIndex: number): Promise<string | null> => {
     try {
       const provider = VIDSRC_API_ENDPOINTS[providerIndex];
       const apiUrl = provider.getUrl(tmdbId, type);
-      
       console.log(`🔍 Fetching from ${provider.name}: ${apiUrl}`);
-      
       // First, fetch the API endpoint which returns HTML with iframe
       const response = await fetch(apiUrl, {
         headers: {
@@ -629,22 +562,17 @@ const Hero = () => {
           'Accept': 'text/html,application/xhtml+xml,application/xml',
         }
       });
-      
       if (!response.ok) {
         console.log(`❌ ${provider.name} returned ${response.status}`);
         return null;
       }
-      
       const html = await response.text();
-      
       // Parse HTML to find the iframe src
       const iframeRegex = /<iframe[^>]+src="([^"]+)"/i;
-      const match = html.match(iframeRegex);
-      
+      const match = html.match(iframeRegex)
       if (match && match[1]) {
         const iframeSrc = match[1];
         console.log(`✅ Found iframe src: ${iframeSrc}`);
-        
         // Now fetch the iframe content to get the actual video source
         const iframeResponse = await fetch(iframeSrc, {
           headers: {
@@ -652,28 +580,22 @@ const Hero = () => {
             'Referer': 'https://vidsrc.wtf/',
           }
         });
-        
         if (!iframeResponse.ok) {
           console.log(`❌ Iframe fetch failed: ${iframeResponse.status}`);
           return null;
         }
-        
         const iframeHtml = await iframeResponse.text();
-        
         // Look for video sources in the iframe
         const videoRegex = /(https?:\/\/[^\s"']+\.(m3u8|mp4|mkv|webm)[^\s"']*)/gi;
         const videoMatches = iframeHtml.match(videoRegex);
-        
         if (videoMatches && videoMatches.length > 0) {
           const videoUrl = videoMatches[0];
           console.log(`🎬 Found video URL: ${videoUrl}`);
           return videoUrl;
         }
-        
         // Try alternative patterns
         const sourceRegex = /source[^>]+src="([^"]+)"/gi;
         const sourceMatches = iframeHtml.match(sourceRegex);
-        
         if (sourceMatches) {
           for (const source of sourceMatches) {
             const srcMatch = source.match(/src="([^"]+)"/);
@@ -683,34 +605,26 @@ const Hero = () => {
             }
           }
         }
-      }
-      
+      } 
       console.log(`❌ No video source found in ${provider.name}`);
       return null;
-      
     } catch (err) {
       console.error(`❌ Error fetching from ${VIDSRC_API_ENDPOINTS[providerIndex].name}:`, err);
       return null;
     }
   };
-
   const handlePlay = async (content: FeaturedContent) => {
     console.log(`▶️ Playing: ${content.title}`);
-    
     setSelectedContent(content);
     setIsStreamingDialogOpen(true);
     setIsLoadingStream(true);
-    
     const tmdbId = content.tmdb_id || content.id;
     const type = content.type || 'movie';
-    
     // Try each provider until we find a working stream
     for (let i = 0; i < VIDSRC_API_ENDPOINTS.length; i++) {
       console.log(`🔄 Trying ${VIDSRC_API_ENDPOINTS[i].name}...`);
       setCurrentProviderIndex(i);
-      
       const streamUrl = await fetchStreamUrl(tmdbId, type, i);
-      
       if (streamUrl) {
         console.log(`✅ Success! Using stream from ${VIDSRC_API_ENDPOINTS[i].name}`);
         setStreamingUrl(streamUrl);
@@ -718,27 +632,21 @@ const Hero = () => {
         return;
       }
     }
-    
     // If all providers fail, use a demo video
     console.log('🎬 Falling back to demo video');
     const randomSource = DIRECT_VIDEO_SOURCES[Math.floor(Math.random() * DIRECT_VIDEO_SOURCES.length)];
     setStreamingUrl(randomSource);
     setIsLoadingStream(false);
   };
-
   const switchToNextProvider = async () => {
     if (!selectedContent) return;
-    
     setIsLoadingStream(true);
     const tmdbId = selectedContent.tmdb_id || selectedContent.id;
     const type = selectedContent.type || 'movie';
-    
     // Try next provider
     const nextIndex = (currentProviderIndex + 1) % VIDSRC_API_ENDPOINTS.length;
     setCurrentProviderIndex(nextIndex);
-    
     const streamUrl = await fetchStreamUrl(tmdbId, type, nextIndex);
-    
     if (streamUrl) {
       setStreamingUrl(streamUrl);
       setIsLoadingStream(false);
@@ -749,19 +657,16 @@ const Hero = () => {
       setIsLoadingStream(false);
     }
   };
-
   const useDirectVideo = () => {
     const randomSource = DIRECT_VIDEO_SOURCES[Math.floor(Math.random() * DIRECT_VIDEO_SOURCES.length)];
     setStreamingUrl(randomSource);
     setIsLoadingStream(false);
   };
-
   const handleMoreInfo = (content: FeaturedContent) => {
     console.log(`ℹ️ More info: ${content.title}`);
     const tmdbId = content.tmdb_id || content.id;
     navigate(`/details/${content.type || 'movie'}/${tmdbId}`);
   };
-
   const handleOpenFullPage = () => {
     if (selectedContent) {
       const tmdbId = selectedContent.tmdb_id || selectedContent.id;
@@ -773,7 +678,6 @@ const Hero = () => {
       });
     }
   };
-
   // Loading state
   if (loading) {
     return (
@@ -793,7 +697,6 @@ const Hero = () => {
       </section>
     );
   }
-
   // Empty state
   if (!featuredContent.length && !loading) {
     return (
@@ -823,7 +726,6 @@ const Hero = () => {
       </section>
     );
   }
-
   return (
     <>
       <section className="relative h-[80vh] min-h-[600px] w-full overflow-hidden">
@@ -837,7 +739,6 @@ const Hero = () => {
             </Alert>
           </div>
         )}
-
         {/* Demo Mode Alert */}
         {error && error.includes('Demo mode') && (
           <div className="absolute top-4 left-4 right-4 z-50">
@@ -848,7 +749,6 @@ const Hero = () => {
             </Alert>
           </div>
         )}
-
         {/* Carousel */}
         <div className="embla h-full" ref={emblaRef}>
           <div className="embla__container flex h-full">
@@ -868,7 +768,6 @@ const Hero = () => {
                   <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent z-20" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-20" />
                 </div>
-
                 {/* Logo */}
                 <div className="absolute top-4 sm:top-6 md:top-8 right-4 sm:right-6 md:right-8 z-30">
                   <img
@@ -877,14 +776,12 @@ const Hero = () => {
                     className="h-16 sm:h-20 md:h-24 lg:h-28 w-auto opacity-90 drop-shadow-2xl animate-pulse-slow"
                   />
                 </div>
-
                 {/* Content */}
                 <div className="relative px-4 sm:px-6 md:px-8 lg:px-12 h-full flex items-center z-30">
                   <div className="max-w-xl lg:max-w-2xl space-y-4 sm:space-y-5 md:space-y-6">
                     <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-white drop-shadow-2xl animate-fade-in">
                       {content.title}
                     </h1>
-
                     <div className="flex items-center gap-2 sm:gap-3 text-sm flex-wrap">
                       {content.is_new && (
                         <span className="px-2 py-1 bg-red-600 text-white rounded font-bold text-xs animate-pulse">
@@ -915,15 +812,12 @@ const Hero = () => {
                         HD
                       </span>
                     </div>
-
                     <p className="text-sm text-white/80 font-medium">
                       Watch in Hindi, Tamil, Telugu, Malayalam, Kannada, English
                     </p>
-
                     <p className="text-sm sm:text-base md:text-lg text-white/90 max-w-xl leading-relaxed line-clamp-2 sm:line-clamp-3 md:line-clamp-4">
                       {content.description}
                     </p>
-
                     <div className="flex flex-wrap gap-3 sm:gap-4 pt-4">
                       <Button 
                         size="lg" 
@@ -941,7 +835,6 @@ const Hero = () => {
                         <Info className="h-4 w-4 sm:h-5 sm:w-5" />
                         <span>More Info</span>
                       </Button>
-                      
                       {/* Mute/Unmute Button */}
                       <Button
                         size="icon"
@@ -963,7 +856,6 @@ const Hero = () => {
             ))}
           </div>
         </div>
-
         {/* Carousel Indicators */}
         {featuredContent.length > 1 && (
           <div className="absolute bottom-4 sm:bottom-6 md:bottom-8 right-4 sm:right-6 md:right-8 flex gap-1.5 sm:gap-2 z-30">
@@ -982,11 +874,9 @@ const Hero = () => {
             ))}
           </div>
         )}
-
         {/* Gradient Overlay at Bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none z-20" />
       </section>
-
       {/* Streaming Dialog */}
       <Dialog open={isStreamingDialogOpen} onOpenChange={setIsStreamingDialogOpen}>
         <DialogContent className="max-w-6xl w-full h-[80vh] p-0 bg-black border-gray-800 overflow-hidden">
@@ -999,7 +889,6 @@ const Hero = () => {
                 {selectedContent?.year} • {selectedContent?.genre} • {selectedContent?.duration}
               </div>
             </div>
-            
             <div className="flex items-center gap-2">
               <div className="text-xs text-gray-400 mr-2">
                 Source: {VIDSRC_API_ENDPOINTS[currentProviderIndex]?.name || "Demo Video"}
@@ -1041,7 +930,6 @@ const Hero = () => {
               </Button>
             </div>
           </DialogHeader>
-          
           {/* Video Player */}
           <div className="flex-1 relative">
             {isLoadingStream ? (
@@ -1069,7 +957,6 @@ const Hero = () => {
               </div>
             )}
           </div>
-          
           {/* Info Bar */}
           <div className="p-4 bg-gray-900/50 border-t border-gray-800">
             <div className="text-sm text-gray-400">
@@ -1084,5 +971,4 @@ const Hero = () => {
     </>
   );
 };
-
 export default Hero;

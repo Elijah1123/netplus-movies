@@ -4,22 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
 import netPulseLogo from "@/assets/net-pulse-logo.png";
-
 interface NavigationProps {
   darkMode: boolean;
   toggleDarkMode: () => void;
 }
-
 const Navigation = ({ darkMode, toggleDarkMode }: NavigationProps) => {
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
-
   const isActive = (path: string) => location.pathname === path;
   const isWatchPage = location.pathname.startsWith("/watch");
-
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       // Show nav when cursor is within 100px from top
@@ -29,33 +25,26 @@ const Navigation = ({ darkMode, toggleDarkMode }: NavigationProps) => {
         setIsVisible(false);
       }
     };
-
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      
       if (currentScrollY < 10) {
         setIsVisible(true);
       }
-      
       setLastScrollY(currentScrollY);
     };
-
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("scroll", handleScroll, { passive: true });
-    
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("scroll", handleScroll);
     };
   }, [lastScrollY]);
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
     }
   };
-
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border transition-transform duration-300 ${
       isVisible ? "translate-y-0" : "-translate-y-full"
@@ -66,7 +55,6 @@ const Navigation = ({ darkMode, toggleDarkMode }: NavigationProps) => {
           <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <img src={netPulseLogo} alt="Net Pulse" className="h-16 sm:h-20 md:h-24 lg:h-28 w-auto" />
           </Link>
-
           {/* Navigation Links - Desktop */}
           <div className="hidden md:flex items-center gap-4 lg:gap-6">
             <Link
@@ -118,7 +106,6 @@ const Navigation = ({ darkMode, toggleDarkMode }: NavigationProps) => {
               Login
             </Link>
           </div>
-
           {/* Search Bar - Desktop */}
           <form onSubmit={handleSearch} className="hidden lg:flex flex-1 max-w-md">
             <div className="relative w-full">
@@ -132,7 +119,6 @@ const Navigation = ({ darkMode, toggleDarkMode }: NavigationProps) => {
               />
             </div>
           </form>
-
           {/* Right Side Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
             <Link to="/search" className="lg:hidden">
@@ -162,7 +148,6 @@ const Navigation = ({ darkMode, toggleDarkMode }: NavigationProps) => {
             </Button>
           </div>
         </div>
-
         {/* Mobile Menu */}
         {isMenuOpen && (
           <div className="md:hidden mt-4 pb-4 space-y-3 animate-fade-in border-t border-border pt-4">
@@ -234,5 +219,4 @@ const Navigation = ({ darkMode, toggleDarkMode }: NavigationProps) => {
     </nav>
   );
 };
-
 export default Navigation;

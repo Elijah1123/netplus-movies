@@ -17,12 +17,9 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ProfilePage from "./pages/ProfilePage";
 import NotFound from "./pages/NotFound";
-
 const queryClient = new QueryClient();
-
 const App = () => {
   const [darkMode, setDarkMode] = useState(true);
-
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add("dark");
@@ -30,9 +27,7 @@ const App = () => {
       document.documentElement.classList.remove("dark");
     }
   }, [darkMode]);
-
   const toggleDarkMode = () => setDarkMode(!darkMode);
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -62,5 +57,4 @@ const App = () => {
     </QueryClientProvider>
   );
 };
-
 export default App;

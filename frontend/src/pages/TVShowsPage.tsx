@@ -1,7 +1,6 @@
 import ContentGrid from "@/components/ContentGrid";
 import tvDrama from "@/assets/tv-drama.jpg";
 import movieAction from "@/assets/movie-action.jpg";
-
 const TVShowsPage = () => {
   const popularShows = [
     { id: "7", title: "Mystery Lane", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
@@ -12,7 +11,6 @@ const TVShowsPage = () => {
     { id: "12", title: "Final Days", image: tvDrama, rating: 4, year: "2024", type: "tv" as const },
     { id: "13", title: "Dark Waters", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
   ];
-
   const crimeDramas = [
     { id: "20", title: "Detective Files", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
     { id: "21", title: "Cold Case", image: tvDrama, rating: 4, year: "2024", type: "tv" as const },
@@ -22,7 +20,6 @@ const TVShowsPage = () => {
     { id: "25", title: "The Investigation", image: tvDrama, rating: 4, year: "2024", type: "tv" as const },
     { id: "26", title: "True Detective", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
   ];
-
   const sciFiShows = [
     { id: "30", title: "Space Odyssey", image: movieAction, rating: 5, year: "2024", type: "tv" as const },
     { id: "31", title: "Future World", image: movieAction, rating: 4, year: "2024", type: "tv" as const },
@@ -32,7 +29,6 @@ const TVShowsPage = () => {
     { id: "35", title: "Parallel Universe", image: movieAction, rating: 4, year: "2024", type: "tv" as const },
     { id: "36", title: "Cyberpunk", image: movieAction, rating: 5, year: "2024", type: "tv" as const },
   ];
-
   const comedyShows = [
     { id: "40", title: "Laugh Out Loud", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
     { id: "41", title: "Office Hours", image: tvDrama, rating: 4, year: "2024", type: "tv" as const },
@@ -42,7 +38,6 @@ const TVShowsPage = () => {
     { id: "45", title: "Funny Business", image: tvDrama, rating: 4, year: "2024", type: "tv" as const },
     { id: "46", title: "Happy Days", image: tvDrama, rating: 5, year: "2024", type: "tv" as const },
   ];
-
   return (
     <div className="min-h-screen pt-16 sm:pt-[72px]">
       <div className="px-4 sm:px-6 md:px-12 py-6 sm:py-8">
@@ -56,5 +51,4 @@ const TVShowsPage = () => {
     </div>
   );
 };
-
 export default TVShowsPage;

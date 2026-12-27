@@ -1,12 +1,11 @@
 import ContentCard from "./ContentCard";
 import { useEffect, useState, useRef } from "react";
-import { ChevronLeft, ChevronRight, AlertCircle, Loader2, Play, ExternalLink, X, RefreshCw, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Play, ExternalLink, X, RefreshCw, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
 
@@ -23,8 +22,13 @@ export interface Content {
   tmdb_id?: string;
 }
 
+/** Alias so consumers can use either name */
+export type ContentItem = Content;
+
 interface ContentGridProps {
   title: string;
+  /** NEW: pass items directly to skip API/mock fetching */
+  items?: Content[];
   apiEndpoint?: string;
   contentType?: "movie" | "tv" | "anime";
   useMockData?: boolean;
@@ -33,104 +37,25 @@ interface ContentGridProps {
 // Working mock data with confirmed TMDB IDs
 const MOCK_DATA: Record<string, Content[]> = {
   movies: [
-    {
-      id: "603", // The Matrix - Confirmed working
-      title: "The Matrix",
-      image: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
-      rating: 8.7,
-      year: "1999",
-      type: "movie",
-      isNew: false,
-      genre: "Action, Sci-Fi",
-      duration: "2h 16m",
-      tmdb_id: "603"
-    },
-    {
-      id: "27205", // Inception - Confirmed working
-      title: "Inception",
-      image: "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
-      rating: 8.8,
-      year: "2010",
-      type: "movie",
-      isNew: false,
-      genre: "Action, Sci-Fi, Thriller",
-      duration: "2h 28m",
-      tmdb_id: "27205"
-    },
-    {
-      id: "155", // The Dark Knight
-      title: "The Dark Knight",
-      image: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-      rating: 9.0,
-      year: "2008",
-      type: "movie",
-      isNew: false,
-      genre: "Action, Crime, Drama",
-      duration: "2h 32m",
-      tmdb_id: "155"
-    },
-    {
-      id: "157336", // Interstellar
-      title: "Interstellar",
-      image: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-      rating: 8.6,
-      year: "2014",
-      type: "movie",
-      isNew: false,
-      genre: "Adventure, Drama, Sci-Fi",
-      duration: "2h 49m",
-      tmdb_id: "157336"
-    }
+    { id: "603", title: "The Matrix", image: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg", rating: 8.7, year: "1999", type: "movie", isNew: false, genre: "Action, Sci-Fi", duration: "2h 16m", tmdb_id: "603" },
+    { id: "27205", title: "Inception", image: "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg", rating: 8.8, year: "2010", type: "movie", isNew: false, genre: "Action, Sci-Fi, Thriller", duration: "2h 28m", tmdb_id: "27205" },
+    { id: "155", title: "The Dark Knight", image: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg", rating: 9.0, year: "2008", type: "movie", isNew: false, genre: "Action, Crime, Drama", duration: "2h 32m", tmdb_id: "155" },
+    { id: "157336", title: "Interstellar", image: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", rating: 8.6, year: "2014", type: "movie", isNew: false, genre: "Adventure, Drama, Sci-Fi", duration: "2h 49m", tmdb_id: "157336" }
   ],
   tvshows: [
-    {
-      id: "1399", // Game of Thrones
-      title: "Game of Thrones",
-      image: "https://image.tmdb.org/t/p/w500/u3bZgnGQ9T01sWNhyveQz0wH0Hl.jpg",
-      rating: 8.9,
-      year: "2011",
-      type: "tv",
-      isNew: false,
-      genre: "Action, Adventure, Drama",
-      duration: "57m",
-      tmdb_id: "1399"
-    },
-    {
-      id: "66732", // Stranger Things
-      title: "Stranger Things",
-      image: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg",
-      rating: 8.7,
-      year: "2016",
-      type: "tv",
-      isNew: false,
-      genre: "Drama, Fantasy, Horror",
-      duration: "51m",
-      tmdb_id: "66732"
-    }
+    { id: "1399", title: "Game of Thrones", image: "https://image.tmdb.org/t/p/w500/u3bZgnGQ9T01sWNhyveQz0wH0Hl.jpg", rating: 8.9, year: "2011", type: "tv", isNew: false, genre: "Action, Adventure, Drama", duration: "57m", tmdb_id: "1399" },
+    { id: "66732", title: "Stranger Things", image: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg", rating: 8.7, year: "2016", type: "tv", isNew: false, genre: "Drama, Fantasy, Horror", duration: "51m", tmdb_id: "66732" }
   ],
   anime: [
-    {
-      id: "37854", // One Piece
-      title: "One Piece",
-      image: "https://image.tmdb.org/t/p/w500/e3NBGiAifW9Xt8xD5tpARskjccO.jpg",
-      rating: 8.7,
-      year: "1999",
-      type: "anime",
-      isNew: false,
-      genre: "Action, Adventure, Comedy",
-      duration: "24m",
-      tmdb_id: "37854"
-    }
+    { id: "37854", title: "One Piece", image: "https://image.tmdb.org/t/p/w500/e3NBGiAifW9Xt8xD5tpARskjccO.jpg", rating: 8.7, year: "1999", type: "anime", isNew: false, genre: "Action, Adventure, Comedy", duration: "24m", tmdb_id: "37854" }
   ]
 };
 
-// Fallback images
 const FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
 ];
 
-// VidSrc API configurations
 const VIDSRC_APIS = [
   { id: 1, name: "API v1", color: "e01621" },
   { id: 2, name: "API v2", color: "e01621" },
@@ -138,14 +63,12 @@ const VIDSRC_APIS = [
   { id: 4, name: "API v4", color: null }
 ];
 
-// Working demo videos
 const DEMO_VIDEOS = [
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
 ];
 
-// Video Player Component
 interface VideoPlayerProps {
   streamUrl: string;
   title: string;
@@ -166,22 +89,14 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
 
   useEffect(() => {
     if (!videoRef.current || !streamUrl) return;
-
     const video = videoRef.current;
-    
-    // Set video source
     video.src = streamUrl;
     video.volume = volume;
-    
-    // Event listeners
+
     const handleLoadedData = () => {
       setIsLoading(false);
-      // Try to play automatically
-      video.play().catch(e => {
-        console.log("Auto-play prevented, user interaction required");
-      });
+      video.play().catch(() => { /* autoplay blocked */ });
     };
-
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
     const handleTimeUpdate = () => setCurrentTime(video.currentTime);
@@ -205,7 +120,6 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
     video.addEventListener('error', handleError);
     video.addEventListener('ended', handleEnded);
 
-    // Cleanup
     return () => {
       video.removeEventListener('loadeddata', handleLoadedData);
       video.removeEventListener('play', handlePlay);
@@ -215,23 +129,22 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
       video.removeEventListener('volumechange', handleVolumeChange);
       video.removeEventListener('error', handleError);
       video.removeEventListener('ended', handleEnded);
-      
-      if (video) {
-        video.pause();
-        video.src = '';
-        video.load();
-      }
+      video.pause();
+      video.src = '';
+      video.load();
     };
-  }, [streamUrl, volume]);
+    // NOTE: `volume` is intentionally NOT in deps — including it restarted
+    // playback every time the slider moved. Volume updates are applied
+    // directly in handleVolumeChange below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streamUrl]);
 
   const handlePlayPause = () => {
     if (!videoRef.current) return;
-    
     if (isPlaying) {
       videoRef.current.pause();
     } else {
-      videoRef.current.play().catch(e => {
-        console.log("Play failed:", e);
+      videoRef.current.play().catch(() => {
         setError("Playback failed. Please try again.");
       });
     }
@@ -261,7 +174,6 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
   const toggleFullscreen = () => {
     const container = document.querySelector('.video-player-container');
     if (!container) return;
-
     if (!document.fullscreenElement) {
       container.requestFullscreen().catch(err => {
         console.log(`Error attempting to enable fullscreen: ${err.message}`);
@@ -281,7 +193,6 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
 
   return (
     <div className="video-player-container relative w-full h-full bg-black">
-      {/* Loading Overlay */}
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/90 z-50">
           <div className="text-center">
@@ -291,32 +202,21 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
           </div>
         </div>
       )}
-
-      {/* Error Overlay */}
       {error && !isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/90 z-50">
           <div className="text-center max-w-md p-6 bg-gray-900/90 rounded-lg">
             <p className="text-red-400 mb-4">{error}</p>
             <div className="flex gap-3">
-              <Button
-                onClick={() => window.location.reload()}
-                className="bg-red-600 hover:bg-red-700 flex-1"
-              >
+              <Button onClick={() => window.location.reload()} className="bg-red-600 hover:bg-red-700 flex-1">
                 Try Again
               </Button>
-              <Button
-                onClick={onClose}
-                variant="outline"
-                className="flex-1"
-              >
+              <Button onClick={onClose} variant="outline" className="flex-1">
                 Close
               </Button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Direct Video Player */}
       <video
         ref={videoRef}
         className="w-full h-full"
@@ -326,11 +226,8 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
         preload="auto"
         poster={isDirectVideo ? "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-4.0.3&auto=format&fit=crop&w=1791&q=80" : undefined}
       />
-
-      {/* Custom Controls */}
       {!isLoading && !error && (
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4">
-          {/* Progress Bar */}
           <div className="mb-4">
             <input
               type="range"
@@ -345,16 +242,9 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
               <span>{formatTime(duration)}</span>
             </div>
           </div>
-
-          {/* Control Buttons */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handlePlayPause}
-                className="text-white hover:bg-white/20"
-              >
+              <Button variant="ghost" size="icon" onClick={handlePlayPause} className="text-white hover:bg-white/20">
                 {isPlaying ? (
                   <div className="h-8 w-8 bg-white/20 rounded-full flex items-center justify-center">
                     <div className="h-3 w-1 bg-white mx-0.5" />
@@ -364,19 +254,9 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
                   <Play className="h-8 w-8 fill-white" />
                 )}
               </Button>
-
               <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleMute}
-                  className="text-white hover:bg-white/20"
-                >
-                  {isMuted || volume === 0 ? (
-                    <VolumeX className="h-5 w-5" />
-                  ) : (
-                    <Volume2 className="h-5 w-5" />
-                  )}
+                <Button variant="ghost" size="icon" onClick={toggleMute} className="text-white hover:bg-white/20">
+                  {isMuted || volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                 </Button>
                 <input
                   type="range"
@@ -388,22 +268,11 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
                   className="w-24 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
                 />
               </div>
-
-              <div className="text-white text-sm truncate max-w-[200px]">
-                {title}
-              </div>
+              <div className="text-white text-sm truncate max-w-[200px]">{title}</div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleFullscreen}
-                className="text-white hover:bg-white/20"
-              >
-                {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-              </Button>
-            </div>
+            <Button variant="ghost" size="sm" onClick={toggleFullscreen} className="text-white hover:bg-white/20">
+              {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            </Button>
           </div>
         </div>
       )}
@@ -411,17 +280,17 @@ const VideoPlayer = ({ streamUrl, title, onClose, isDirectVideo = false }: Video
   );
 };
 
-// Main ContentGrid Component
-const ContentGrid = ({ 
-  title, 
-  apiEndpoint, 
+const ContentGrid = ({
+  title,
+  items: propItems,          // alias to avoid colliding with state below
+  apiEndpoint,
   contentType = "movie",
   useMockData = false
 }: ContentGridProps) => {
-  const [items, setItems] = useState<Content[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [items, setItems] = useState<Content[]>(propItems ?? []);
+  const [loading, setLoading] = useState<boolean>(!propItems);
   const [error, setError] = useState<string | null>(null);
-  const [isUsingMockData, setIsUsingMockData] = useState<boolean>(useMockData);
+  const [isUsingMockData, setIsUsingMockData] = useState<boolean>(useMockData && !propItems);
   const [streamingItem, setStreamingItem] = useState<Content | null>(null);
   const [isStreamingDialogOpen, setIsStreamingDialogOpen] = useState(false);
   const [selectedApi, setSelectedApi] = useState<number>(1);
@@ -430,12 +299,20 @@ const ContentGrid = ({
   const [useDirectVideo, setUseDirectVideo] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Fetch content data
   useEffect(() => {
+    // If items were passed in directly (e.g. from HomePage), use them as-is.
+    if (propItems) {
+      setItems(propItems);
+      setIsUsingMockData(false);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     const fetchContent = async () => {
       setLoading(true);
       setError(null);
-      
+
       if (useMockData || !apiEndpoint) {
         const mockItems = MOCK_DATA[contentType] || MOCK_DATA.movies;
         setItems(mockItems);
@@ -447,27 +324,23 @@ const ContentGrid = ({
       try {
         const cleanEndpoint = apiEndpoint.startsWith('/') ? apiEndpoint : `/${apiEndpoint}`;
         const endpoint = `http://localhost:5000/api${cleanEndpoint}`;
-        
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
-        
+
         const response = await fetch(endpoint, {
           signal: controller.signal,
           headers: { 'Accept': 'application/json' }
         });
-        
         clearTimeout(timeoutId);
-        
+
         if (response.ok) {
           const data = await response.json();
-          
           let formattedItems: Content[] = [];
-          
           if (Array.isArray(data)) {
             formattedItems = data.map((item: any, index: number) => ({
               id: item.id?.toString(),
               title: item.title || item.name,
-              image: item.poster_path 
+              image: item.poster_path
                 ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
                 : FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
               rating: parseFloat(item.vote_average) || (6 + Math.random() * 3),
@@ -479,13 +352,11 @@ const ContentGrid = ({
               tmdb_id: item.id?.toString()
             }));
           }
-          
           setItems(formattedItems.filter(item => item.id && item.title));
           setIsUsingMockData(false);
         } else {
           throw new Error(`API returned ${response.status}`);
         }
-        
       } catch (err) {
         console.error("Failed to fetch content:", err);
         const mockItems = MOCK_DATA[contentType] || MOCK_DATA.movies;
@@ -498,95 +369,61 @@ const ContentGrid = ({
     };
 
     fetchContent();
-  }, [apiEndpoint, title, contentType, useMockData]);
+  }, [propItems, apiEndpoint, title, contentType, useMockData]);
 
-  // Generate VidSrc URL
   const generateVidSrcUrl = (item: Content, apiVersion: number = 1): string => {
     const tmdbId = item.tmdb_id || item.id;
     const type = item.type === 'tv' ? 'tv' : 'movie';
     const api = VIDSRC_APIS.find(a => a.id === apiVersion);
-    
     if (!api) return DEMO_VIDEOS[0];
-    
+
     let url = `https://vidsrc.wtf/api/${apiVersion}/${type}/?id=${tmdbId}`;
-    
-    // Add color parameter for v1 and v2
     if (apiVersion === 1 || apiVersion === 2) {
       url += `&color=${api.color || 'e01621'}`;
     }
-    
-    // Add season and episode for TV shows
     if (type === 'tv') {
       url += `&s=1&e=1`;
     }
-    
     return url;
   };
 
-  // Extract direct video URL from VidSrc API response
   const extractVideoUrl = async (apiUrl: string): Promise<string | null> => {
     try {
       console.log("Fetching from VidSrc API:", apiUrl);
-      
       const response = await fetch(apiUrl, {
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml',
+          'Accept': 'text/html,application/xhtml+xml,application/xml'
         }
       });
-      
-      if (!response.ok) {
-        console.error("VidSrc API response not ok:", response.status);
-        return null;
-      }
-      
+      if (!response.ok) return null;
+
       const html = await response.text();
-      
-      // Try to find iframe src
       const iframeMatch = html.match(/<iframe[^>]+src="([^"]+)"/i);
-      if (iframeMatch && iframeMatch[1]) {
-        console.log("Found iframe src:", iframeMatch[1]);
-        return iframeMatch[1];
-      }
-      
-      // Try to find video source
+      if (iframeMatch && iframeMatch[1]) return iframeMatch[1];
+
       const videoMatch = html.match(/(https?:\/\/[^\s"']+\.(m3u8|mp4|mkv)[^\s"']*)/i);
-      if (videoMatch && videoMatch[0]) {
-        console.log("Found video URL:", videoMatch[0]);
-        return videoMatch[0];
-      }
-      
-      console.log("No video source found in response");
+      if (videoMatch && videoMatch[0]) return videoMatch[0];
+
       return null;
-      
     } catch (error) {
       console.error("Error extracting video URL:", error);
       return null;
     }
   };
 
-  // Handle streaming
   const handleStreamNow = async (item: Content) => {
-    console.log("Starting stream for:", item.title);
     setStreamingItem(item);
     setIsStreamingDialogOpen(true);
     setIsLoadingStream(true);
     setUseDirectVideo(false);
-    
-    // First try VidSrc APIs
+
     for (let apiId = 1; apiId <= 4; apiId++) {
       try {
-        console.log(`Trying API v${apiId}...`);
         setSelectedApi(apiId);
-        
         const apiUrl = generateVidSrcUrl(item, apiId);
-        console.log("Generated API URL:", apiUrl);
-        
-        // Try to extract video URL from API response
         const videoUrl = await extractVideoUrl(apiUrl);
-        
         if (videoUrl) {
-          console.log(`Success with API v${apiId}! Video URL:`, videoUrl);
           setStreamingUrl(videoUrl);
           setIsLoadingStream(false);
           return;
@@ -596,27 +433,23 @@ const ContentGrid = ({
         continue;
       }
     }
-    
-    // If all APIs fail, use demo video
-    console.log("All APIs failed, using demo video");
+
+    // Fallback to demo video
     const demoVideo = DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)];
     setStreamingUrl(demoVideo);
     setUseDirectVideo(true);
     setIsLoadingStream(false);
   };
 
-  // Try next API
   const tryNextApi = async () => {
     if (!streamingItem) return;
-    
     setIsLoadingStream(true);
     const nextApi = selectedApi === 4 ? 1 : selectedApi + 1;
     setSelectedApi(nextApi);
-    
+
     try {
       const apiUrl = generateVidSrcUrl(streamingItem, nextApi);
       const videoUrl = await extractVideoUrl(apiUrl);
-      
       if (videoUrl) {
         setStreamingUrl(videoUrl);
         setUseDirectVideo(false);
@@ -625,7 +458,6 @@ const ContentGrid = ({
       }
     } catch (error) {
       console.error("Next API failed:", error);
-      // Fall back to demo video
       const demoVideo = DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)];
       setStreamingUrl(demoVideo);
       setUseDirectVideo(true);
@@ -634,7 +466,6 @@ const ContentGrid = ({
     }
   };
 
-  // Use demo video
   const useDemoVideo = () => {
     if (streamingItem) {
       const demoVideo = DEMO_VIDEOS[Math.floor(Math.random() * DEMO_VIDEOS.length)];
@@ -644,17 +475,8 @@ const ContentGrid = ({
     }
   };
 
-  const scrollLeft = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: -400, behavior: 'smooth' });
-    }
-  };
-
-  const scrollRight = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: 400, behavior: 'smooth' });
-    }
-  };
+  const scrollLeft = () => scrollContainerRef.current?.scrollBy({ left: -400, behavior: 'smooth' });
+  const scrollRight = () => scrollContainerRef.current?.scrollBy({ left: 400, behavior: 'smooth' });
 
   if (loading) {
     return (
@@ -675,16 +497,13 @@ const ContentGrid = ({
         <div className="px-4 md:px-8 lg:px-12 relative">
           <div className="flex items-center justify-between mb-4 md:mb-6">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-white">
-                {title}
-              </h2>
+              <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-white">{title}</h2>
               {isUsingMockData && (
                 <span className="text-xs text-blue-400 bg-blue-900/30 px-2 py-1 rounded-full">
                   Demo
                 </span>
               )}
             </div>
-            
             <div className="flex gap-2">
               <Button
                 variant="outline"
@@ -705,7 +524,7 @@ const ContentGrid = ({
             </div>
           </div>
 
-          <div 
+          <div
             ref={scrollContainerRef}
             className="flex overflow-x-auto gap-3 md:gap-4 scrollbar-hide scroll-smooth pb-4"
           >
@@ -715,8 +534,6 @@ const ContentGrid = ({
                 className="flex-shrink-0 w-[140px] xs:w-[160px] sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px] transition-transform duration-300 hover:scale-[1.02] group relative"
               >
                 <ContentCard {...item} />
-                
-                {/* Watch Now Button Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg">
                   <div className="absolute bottom-3 md:bottom-4 left-1/2 transform -translate-x-1/2 w-full px-3">
                     <Button
@@ -734,7 +551,6 @@ const ContentGrid = ({
         </div>
       </section>
 
-      {/* Streaming Dialog */}
       <Dialog open={isStreamingDialogOpen} onOpenChange={setIsStreamingDialogOpen}>
         <DialogContent className="max-w-full md:max-w-6xl w-full h-[90vh] md:h-[80vh] p-0 bg-black border-gray-800 mx-2 md:mx-auto">
           {streamingItem && (
@@ -749,7 +565,6 @@ const ContentGrid = ({
                       {streamingItem.year} • {streamingItem.genre} • {streamingItem.duration}
                     </div>
                   </div>
-                  
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="flex items-center gap-1 bg-gray-800 rounded-lg p-1">
                       {[1, 2, 3, 4].map((api) => (
@@ -758,21 +573,19 @@ const ContentGrid = ({
                           variant="ghost"
                           size="sm"
                           className={`text-xs px-2 py-1 min-w-[40px] ${
-                            selectedApi === api 
-                              ? "bg-red-600 text-white" 
+                            selectedApi === api
+                              ? "bg-red-600 text-white"
                               : "text-gray-400 hover:text-white"
                           }`}
                           onClick={() => {
                             setSelectedApi(api);
-                            const apiUrl = generateVidSrcUrl(streamingItem, api);
-                            setStreamingUrl(apiUrl);
+                            setStreamingUrl(generateVidSrcUrl(streamingItem, api));
                           }}
                         >
                           v{api}
                         </Button>
                       ))}
                     </div>
-                    
                     <Button
                       variant="ghost"
                       size="sm"
@@ -782,16 +595,9 @@ const ContentGrid = ({
                     >
                       <RefreshCw className={`h-4 w-4 ${isLoadingStream ? 'animate-spin' : ''}`} />
                     </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={useDemoVideo}
-                      className="text-gray-400 hover:text-white"
-                    >
+                    <Button variant="ghost" size="sm" onClick={useDemoVideo} className="text-gray-400 hover:text-white">
                       Demo
                     </Button>
-                    
                     <Button
                       variant="ghost"
                       size="icon"
@@ -800,7 +606,6 @@ const ContentGrid = ({
                     >
                       <ExternalLink className="h-4 w-4" />
                     </Button>
-                    
                     <Button
                       variant="ghost"
                       size="icon"
@@ -812,8 +617,7 @@ const ContentGrid = ({
                   </div>
                 </div>
               </DialogHeader>
-              
-              {/* Video Player */}
+
               <div className="flex-1 relative">
                 {isLoadingStream ? (
                   <div className="absolute inset-0 bg-black flex items-center justify-center">
@@ -845,20 +649,15 @@ const ContentGrid = ({
                   </div>
                 ) : null}
               </div>
-              
-              {/* Info Bar */}
+
               <div className="p-3 md:p-4 bg-gray-900/50 border-t border-gray-800">
                 <div className="text-xs md:text-sm text-gray-400">
                   <p>
-                    {useDirectVideo ? (
-                      "🎬 Playing demo video (VidSrc API unavailable)"
-                    ) : (
-                      `💡 Streaming via VidSrc API v${selectedApi} • TMDB ID: ${streamingItem.tmdb_id || streamingItem.id}`
-                    )}
+                    {useDirectVideo
+                      ? "🎬 Playing demo video (VidSrc API unavailable)"
+                      : `💡 Streaming via VidSrc API v${selectedApi} • TMDB ID: ${streamingItem.tmdb_id || streamingItem.id}`}
                   </p>
-                  <p className="text-xs mt-1">
-                    Press F for fullscreen • Use demo video if streaming fails
-                  </p>
+                  <p className="text-xs mt-1">Press F for fullscreen • Use demo video if streaming fails</p>
                 </div>
               </div>
             </>
