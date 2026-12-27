@@ -1,12 +1,11 @@
 from flask import request, jsonify, session
 from models import db, User
 from . import auth_bp
-
 @auth_bp.route('/register', methods=['POST'])
 def register():
     try:
         data = request.get_json()
-        
+    
         if User.query.filter_by(username=data.get('username')).first():
             return jsonify({'message': 'Username already exists'}), 400
             
